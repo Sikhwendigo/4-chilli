@@ -540,7 +540,8 @@ $('#trayCopy').addEventListener('click', async () => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (sentModal && !sentModal.hidden) openModal(false);
+  if (!closedNotice.hidden) $('#closedBrowse').click();
+  else if (sentModal && !sentModal.hidden) openModal(false);
   else openTray(false);
 });
 
@@ -567,6 +568,21 @@ $('#hoursTable tbody').innerHTML = HOURS.map((h, i) => `
    and would flip the date for anyone east of Greenwich (SA is UTC+2) */
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const holidayOn = (d) => (typeof HOLIDAYS === 'object' && HOLIDAYS) ? HOLIDAYS[isoDay(d)] : undefined;
+/* one-off closures (events etc.) from menu-data.js; same effect on the hours as a holiday */
+const closureOn = (d) => (typeof CLOSURES === 'object' && CLOSURES) ? CLOSURES[isoDay(d)] : undefined;
+const closedReason = (d) => holidayOn(d) || (closureOn(d) && closureOn(d).reason);
+
+/* next day that is a trading day and not a holiday or one-off closure */
+function nextOpen(now) {
+  for (let i = 1; i <= 8; i++) {
+    const d = new Date(now); d.setDate(d.getDate() + i);
+    const hrs = HOURS[(todayIdx + i) % 7];
+    if (hrs.open && !closedReason(d)) {
+      return { at: hrs.open, when: i === 1 ? 'tomorrow' : hrs.day };
+    }
+  }
+  return null;
+}
 
 (function setStatus() {
   const el = $('#openStatus'), txt = $('.status__text', el);
@@ -575,23 +591,11 @@ const holidayOn = (d) => (typeof HOLIDAYS === 'object' && HOLIDAYS) ? HOLIDAYS[i
   const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const fromMin = (v) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
   const today = HOURS[todayIdx];
-  const todayHoliday = holidayOn(now);
-
-  /* next day that is both a trading day and not a public holiday */
-  const nextOpen = () => {
-    for (let i = 1; i <= 8; i++) {
-      const d = new Date(now); d.setDate(d.getDate() + i);
-      const hrs = HOURS[(todayIdx + i) % 7];
-      if (hrs.open && !holidayOn(d)) {
-        return { at: hrs.open, when: i === 1 ? 'tomorrow' : hrs.day };
-      }
-    }
-    return null;
-  };
+  const todayHoliday = closedReason(now);
 
   if (todayHoliday) {
     el.classList.add('is-closed');
-    const n = nextOpen();
+    const n = nextOpen(now);
     txt.textContent = n
       ? `Closed for ${todayHoliday} · opens ${n.when} at ${n.at}`
       : `Closed for ${todayHoliday}`;
@@ -615,12 +619,46 @@ const holidayOn = (d) => (typeof HOLIDAYS === 'object' && HOLIDAYS) ? HOLIDAYS[i
     }
   } else {
     el.classList.add('is-closed');
-    const n = nextOpen();
+    const n = nextOpen(now);
     const soon = today.open && mins < toMin(today.open);
     txt.textContent = soon
       ? `Closed · opens at ${today.open}`
       : n ? `Closed · opens ${n.when} at ${n.at}` : 'Closed';
   }
+})();
+
+/* ─────────────────────────────────────────── One-off closure notice
+   On a date listed in CLOSURES the site opens with a full-screen
+   "closed today" notice, so nobody sends an order that can't be
+   collected. It can be dismissed to browse the menu, and stays
+   dismissed for the rest of that visit. */
+const closedNotice = $('#closedNotice');
+
+function openClosedNotice(on) {
+  closedNotice.hidden = !on;
+  document.body.style.overflow = on ? 'hidden' : '';
+  if (on) $('#closedBrowse').focus();
+}
+
+(function showClosureNotice() {
+  const now = new Date();
+  const closure = closureOn(now);
+  if (!closure) return;
+  const key = '4chilli.closedSeen.' + isoDay(now);
+  try { if (sessionStorage.getItem(key)) return; } catch { /* private mode: just show it */ }
+
+  $('#closedDate').textContent = now.toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#closedReason').textContent = closure.reason;
+  const n = nextOpen(now);
+  $('#closedReopen').textContent = n
+    ? `We're back ${n.when === 'tomorrow' ? 'tomorrow' : 'on ' + n.when} from ${n.at}.`
+    : "We'll be back soon.";
+  openClosedNotice(true);
+
+  $('#closedBrowse').addEventListener('click', () => {
+    try { sessionStorage.setItem(key, '1'); } catch { /* private mode */ }
+    openClosedNotice(false);
+  });
 })();
 
 /* ─────────────────────────────────────────── Boot */
