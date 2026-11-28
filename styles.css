@@ -704,6 +704,7 @@ button.mprice.just-added { animation: stampIn .4s var(--ease); }
 .ordering-closed button.mprice { opacity: .45; cursor: not-allowed; }
 .ordering-closed button.mprice .mprice__add { background: var(--muted); }
 .ordering-closed .sheet__how { opacity: .45; }
+.ordering-closed a.is-disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
 
 /* ── 15. Motion ─────────────────────────────────────────── */
 [data-rev] {

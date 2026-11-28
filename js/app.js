@@ -657,6 +657,15 @@ function orderingClosed() {
   const banner = $('#menuClosed');
   banner.textContent = msg;
   banner.hidden = false;
+
+  /* the strip, contact list and "WhatsApp us" buttons open a chat straight
+     to the order number, skipping the docket, so switch those off too */
+  $$('a[href*="wa.me"]').forEach(a => {
+    a.removeAttribute('href');
+    a.setAttribute('aria-disabled', 'true');
+    a.classList.add('is-disabled');
+    a.addEventListener('click', (e) => { e.preventDefault(); toast(msg); });
+  });
 })();
 
 function openClosedNotice(on) {
