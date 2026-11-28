@@ -406,7 +406,7 @@ function renderTray() {
   /* WhatsApp deep link. wa.me is the officially supported format; the number
      must be international with no +, spaces or leading zero. */
   const wa = $('#trayWhatsapp');
-  if (order.length) {
+  if (order.length && !orderingClosed()) {
     wa.href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(orderText)}`;
     wa.removeAttribute('aria-disabled');
     wa.classList.remove('is-disabled');
@@ -450,6 +450,8 @@ function syncPriceButtons() {
 }
 
 function addItem(key, size, price, btn) {
+  const closed = orderingClosed();
+  if (closed) { toast(closed); return; }
   touchRef();
   const found = order.find(o => o.key === key && o.size === size);
   if (found) found.qty++;
@@ -496,6 +498,8 @@ $('#trayClear').addEventListener('click', () => { order = []; renderTray(); open
 /* Don't let a disabled (empty) WhatsApp button navigate anywhere.
    Otherwise: let the link open WhatsApp, then show the "wait 5 minutes" notice. */
 $('#trayWhatsapp').addEventListener('click', (e) => {
+  const closed = orderingClosed();
+  if (closed) { e.preventDefault(); toast(closed); return; }
   if (!order.length) { e.preventDefault(); toast('Add something to your order first'); return; }
   $('#sentRef').textContent = '#' + currentRef();
   orderRef.sent = true;
@@ -633,6 +637,27 @@ function nextOpen(now) {
    collected. It can be dismissed to browse the menu, and stays
    dismissed for the rest of that visit. */
 const closedNotice = $('#closedNotice');
+
+/* On a holiday or one-off closure the shop can't take orders at all, so the
+   menu stops adding to the docket and the WhatsApp send stays off, even for
+   a basket started on an earlier day. Returns the message to show, or null. */
+function orderingClosed() {
+  const now = new Date();
+  const reason = closedReason(now);
+  if (!reason) return null;
+  const n = nextOpen(now);
+  return `Ordering is closed today for ${reason}.` +
+    (n ? ` Back ${n.when === 'tomorrow' ? 'tomorrow' : 'on ' + n.when} from ${n.at}.` : '');
+}
+
+(function markOrderingClosed() {
+  const msg = orderingClosed();
+  if (!msg) return;
+  document.body.classList.add('ordering-closed');
+  const banner = $('#menuClosed');
+  banner.textContent = msg;
+  banner.hidden = false;
+})();
 
 function openClosedNotice(on) {
   closedNotice.hidden = !on;

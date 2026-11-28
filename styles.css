@@ -694,6 +694,17 @@ button.mprice.just-added { animation: stampIn .4s var(--ease); }
 .closed__text b { display: block; margin-top: .4rem; color: var(--ink); }
 .closed__note { padding: .8rem; border: 2px dashed var(--ink); font: 500 .8rem/1.45 var(--mono); }
 
+/* On closed days the menu stays browsable but can't be ordered from */
+.menu-closed {
+  margin-top: 1.4rem; padding: .9rem 1rem;
+  background: var(--red); color: var(--paper); border: var(--rule);
+  font: 600 .85rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .02em;
+}
+.menu-closed[hidden] { display: none; }
+.ordering-closed button.mprice { opacity: .45; cursor: not-allowed; }
+.ordering-closed button.mprice .mprice__add { background: var(--muted); }
+.ordering-closed .sheet__how { opacity: .45; }
+
 /* ── 15. Motion ─────────────────────────────────────────── */
 [data-rev] {
   opacity: 0; transform: translateY(18px);
