@@ -672,6 +672,40 @@ button.mprice.just-added { animation: stampIn .4s var(--ease); }
 .totop.is-on { opacity: 1; visibility: visible; transform: none; }
 .totop:hover { background: var(--ink); color: var(--paper); }
 
+/* "Closed today" notice: a full-screen poster over the site, on closure dates only */
+.closed {
+  position: fixed; inset: 0; z-index: 150;
+  display: grid; place-items: center; padding: var(--pad); overflow-y: auto;
+  background: var(--red);
+  background-image: repeating-linear-gradient(-45deg, rgb(0 0 0 / .06) 0 18px, transparent 18px 36px);
+}
+.closed[hidden] { display: none; }
+.closed__card {
+  width: min(460px, 100%); display: grid; gap: 1rem; text-align: center;
+  padding: 2rem 1.6rem 1.6rem; background: var(--sheet); border: var(--rule); box-shadow: 12px 12px 0 var(--ink);
+  animation: drop .4s var(--ease);
+}
+.closed__logo { width: 150px; height: auto; margin: 0 auto; }
+.closed__card .kicker { margin: 0; }
+.closed__title {
+  font: 900 clamp(3.4rem, 14vw, 5.5rem)/.85 var(--font); font-stretch: var(--condensed); text-transform: uppercase;
+}
+.closed__text { font-size: 1.08rem; color: var(--ink-2); }
+.closed__text b { display: block; margin-top: .4rem; color: var(--ink); }
+.closed__note { padding: .8rem; border: 2px dashed var(--ink); font: 500 .8rem/1.45 var(--mono); }
+
+/* On closed days the menu stays browsable but can't be ordered from */
+.menu-closed {
+  margin-top: 1.4rem; padding: .9rem 1rem;
+  background: var(--red); color: var(--paper); border: var(--rule);
+  font: 600 .85rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .02em;
+}
+.menu-closed[hidden] { display: none; }
+.ordering-closed button.mprice { opacity: .45; cursor: not-allowed; }
+.ordering-closed button.mprice .mprice__add { background: var(--muted); }
+.ordering-closed .sheet__how { opacity: .45; }
+.ordering-closed a.is-disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+
 /* ── 15. Motion ─────────────────────────────────────────── */
 [data-rev] {
   opacity: 0; transform: translateY(18px);
