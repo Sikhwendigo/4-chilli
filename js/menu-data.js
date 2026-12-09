@@ -296,7 +296,7 @@ const SIGNATURES = [
   {
     tag: 'The staple',
     name: 'Mutton Curry & Rice',
-    desc: 'Mutton on the bone in a thick Durban gravy with potato, served with basmati, roti and a carrot salad.',
+    desc: 'Mutton on the bone in a thick Durban gravy with potato, served with basmati and a carrot salad.',
     from: 115,
     heat: 3,
     jump: 'curry-rice',
@@ -358,6 +358,17 @@ const HOLIDAYS = {
   '2027-12-25': 'Christmas Day',
   '2027-12-26': 'Day of Goodwill',
   '2027-12-27': 'Day of Goodwill'
+};
+
+/* ── One-off closures ─────────────────────────────────────────
+   Days the shop is shut for something other than a public holiday.
+   On that date the site opens with a "closed today" notice and the
+   status strip shows closed. Past dates are simply ignored, so old
+   entries can stay or be tidied away whenever.
+   reason: finishes the sentence "We're closed today for …"
+   ─────────────────────────────────────────────────────────── */
+const CLOSURES = {
+  '2026-11-28': { reason: 'an event' }
 };
 
 /* ── Business details ─────────────────────────────────────── */
