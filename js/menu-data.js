@@ -301,7 +301,7 @@ const SIGNATURES = [
     heat: 3,
     jump: 'curry-rice',
     img: 'img/curry-rice.jpg',
-    alt: 'Mutton curry with potato in a copper karahi, served with a bowl of basmati rice, roti and carrot salad'
+    alt: 'Mutton curry with potato in a copper karahi, served with a bowl of basmati rice and carrot salad'
   }
 ];
 
