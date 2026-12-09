@@ -296,7 +296,7 @@ const SIGNATURES = [
   {
     tag: 'The staple',
     name: 'Mutton Curry & Rice',
-    desc: 'Mutton on the bone in a thick Durban gravy with potato, served with basmati, roti and a carrot salad.',
+    desc: 'Mutton on the bone in a thick Durban gravy with potato, served with basmati and a carrot salad.',
     from: 115,
     heat: 3,
     jump: 'curry-rice',
