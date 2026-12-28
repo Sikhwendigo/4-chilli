@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    4 CHILLI — behaviour
-   Depends on menu-data.js (MENU, SIGNATURES, HOURS, HOLIDAYS, SHOP)
+   Depends on menu-data.js (MENU, SIGNATURES, HOURS, HOLIDAYS, CLOSURES, SPECIAL_HOURS, SEASONAL_HOURS, SHOP)
    ═══════════════════════════════════════════════════════════ */
 (() => {
 'use strict';
@@ -562,12 +562,6 @@ function toast(msg) {
 /* ─────────────────────────────────────────── Hours + open status */
 const todayIdx = (new Date().getDay() + 6) % 7;   // 0 = Monday
 
-$('#hoursTable tbody').innerHTML = HOURS.map((h, i) => `
-  <tr class="${i === todayIdx ? 'is-today' : ''} ${h.open ? '' : 'is-shut'}">
-    <td>${h.day}</td>
-    <td>${h.open ? `${h.open} – ${h.close}` : 'Closed'}</td>
-  </tr>`).join('');
-
 /* local date as YYYY-MM-DD — never use toISOString(), which shifts to UTC
    and would flip the date for anyone east of Greenwich (SA is UTC+2) */
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -575,12 +569,49 @@ const holidayOn = (d) => (typeof HOLIDAYS === 'object' && HOLIDAYS) ? HOLIDAYS[i
 /* one-off closures (events etc.) from menu-data.js; same effect on the hours as a holiday */
 const closureOn = (d) => (typeof CLOSURES === 'object' && CLOSURES) ? CLOSURES[isoDay(d)] : undefined;
 const closedReason = (d) => holidayOn(d) || (closureOn(d) && closureOn(d).reason);
+/* special hours for one date (festive season etc.) from menu-data.js, if any */
+const specialOn = (d) => (typeof SPECIAL_HOURS === 'object' && SPECIAL_HOURS) ? SPECIAL_HOURS[isoDay(d)] : undefined;
+/* the hours that actually apply on date d: a special-hours entry wins over
+   the weekly table, so the badge and "opens at" times follow the festive sign */
+const hoursOn = (d) => {
+  const week = HOURS[(d.getDay() + 6) % 7];
+  const sp = specialOn(d);
+  return sp ? { day: week.day, open: sp.open, close: sp.close } : week;
+};
+
+/* weekly table: "today" only marks the row when today's hours really are the
+   weekly ones; on a special or closed day the seasonal card below marks it */
+(function renderHours() {
+  const now = new Date();
+  const usual = !specialOn(now) && !closedReason(now);
+  $('#hoursTable tbody').innerHTML = HOURS.map((h, i) => `
+  <tr class="${usual && i === todayIdx ? 'is-today' : ''} ${h.open ? '' : 'is-shut'}">
+    <td>${h.day}</td>
+    <td>${h.open ? `${h.open} – ${h.close}` : 'Closed'}</td>
+  </tr>`).join('');
+
+  /* seasonal card (festive hours): shown up to and including showUntil */
+  const s = (typeof SEASONAL_HOURS === 'object') ? SEASONAL_HOURS : null;
+  const today = isoDay(now);
+  if (!s || today > s.showUntil) return;   // ISO dates compare correctly as strings
+  $('#seasonTitle').textContent = s.title;
+  $('#seasonNote').textContent = s.note || '';
+  $('#seasonHours tbody').innerHTML = s.rows.map(r => {
+    const isToday = today >= r.from && today <= (r.to || r.from);
+    const shut = /closed/i.test(r.hours);
+    return `<tr class="${isToday ? 'is-today' : ''} ${shut ? 'is-shut' : ''}">
+    <td>${r.label}</td>
+    <td>${r.hours}</td>
+  </tr>`;
+  }).join('');
+  $('#seasonHours').hidden = false;
+})();
 
 /* next day that is a trading day and not a holiday or one-off closure */
 function nextOpen(now) {
   for (let i = 1; i <= 8; i++) {
     const d = new Date(now); d.setDate(d.getDate() + i);
-    const hrs = HOURS[(todayIdx + i) % 7];
+    const hrs = hoursOn(d);
     if (hrs.open && !closedReason(d)) {
       return { at: hrs.open, when: i === 1 ? 'tomorrow' : hrs.day };
     }
@@ -594,7 +625,7 @@ function nextOpen(now) {
   const mins = now.getHours() * 60 + now.getMinutes();
   const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const fromMin = (v) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
-  const today = HOURS[todayIdx];
+  const today = hoursOn(now);
   const todayHoliday = closedReason(now);
 
   if (todayHoliday) {
