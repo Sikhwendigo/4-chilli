@@ -301,7 +301,7 @@ const SIGNATURES = [
     heat: 3,
     jump: 'curry-rice',
     img: 'img/curry-rice.jpg',
-    alt: 'Mutton curry with potato in a copper karahi, served with a bowl of basmati rice, roti and carrot salad'
+    alt: 'Mutton curry with potato in a copper karahi, served with a bowl of basmati rice and carrot salad'
   }
 ];
 
@@ -368,7 +368,41 @@ const HOLIDAYS = {
    reason: finishes the sentence "We're closed today for …"
    ─────────────────────────────────────────────────────────── */
 const CLOSURES = {
-  '2026-11-28': { reason: 'an event' }
+  '2026-11-28': { reason: 'an event' },
+  '2026-12-27': { reason: 'the festive season' }
+};
+
+/* ── Special trading hours ────────────────────────────────────
+   Dates the shop opens with different hours from the weekly table.
+   These replace HOURS for that one date in the "Open now" badge,
+   so it doesn't say the kitchen is open until 18:30 on a 17:00 day.
+   Closed days belong in HOLIDAYS or CLOSURES, not here.
+   ─────────────────────────────────────────────────────────── */
+const SPECIAL_HOURS = {
+  '2026-12-24': { open: '09:00', close: '17:00' },
+  '2026-12-28': { open: '09:00', close: '17:00' },
+  '2026-12-29': { open: '09:00', close: '17:00' },
+  '2026-12-30': { open: '09:00', close: '17:00' },
+  '2026-12-31': { open: '09:00', close: '17:00' }
+};
+
+/* ── Seasonal hours notice ────────────────────────────────────
+   Shown above the weekly hours until the day after showUntil, then
+   it disappears on its own. Set to null when there's nothing to show.
+   Copied from the shop's festive trading hours sign.
+   ─────────────────────────────────────────────────────────── */
+const SEASONAL_HOURS = {
+  title: 'Festive trading hours',
+  showUntil: '2027-01-01',
+  rows: [
+    { from: '2026-12-24', label: '24 December', hours: '09:00 – 17:00' },
+    { from: '2026-12-25', label: '25 December · Christmas Day', hours: 'Closed' },
+    { from: '2026-12-26', label: '26 December', hours: 'Closed' },
+    { from: '2026-12-27', label: '27 December', hours: 'Closed' },
+    { from: '2026-12-28', to: '2026-12-31', label: '28 – 31 December', hours: '09:00 – 17:00' },
+    { from: '2027-01-01', label: '1 January 2027', hours: 'Closed' }
+  ],
+  note: 'Thank you for your support and have a blessed festive season. — The 4 Chilli Team'
 };
 
 /* ── Business details ─────────────────────────────────────── */

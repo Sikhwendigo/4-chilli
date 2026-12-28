@@ -538,6 +538,11 @@ button.mprice.just-added { animation: stampIn .4s var(--ease); }
 .hours tr.is-today td { color: var(--red); font-weight: 600; }
 .hours tr.is-today td:first-child::after { content: ' ← today'; }
 .hours tr.is-shut td { color: var(--muted); }
+/* festive / seasonal hours: red border so it reads as "this week is different" */
+.hours-card--season { border-color: var(--red); box-shadow: 10px 10px 0 var(--red); }
+.hours-card--season h3 { color: var(--red); }
+.hours-card[hidden] { display: none; }
+.season-note { margin-top: 1rem; font: 400 .8rem/1.45 var(--mono); color: var(--ink-2); }
 .notes { margin-top: 1rem; display: grid; gap: .3rem; font: 400 .8rem/1.45 var(--mono); color: var(--ink-2); }
 .notes li::before { content: '— '; }
 
